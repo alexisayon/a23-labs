@@ -1,0 +1,39 @@
+# A23 labs - Rules & Standards for Cursor AI
+
+## Tech Stack
+- **Framework:** Next.js (App Router, React 19)
+- **Language:** TypeScript (Strict mode)
+- **Styling:** Tailwind CSS, shadcn/ui
+- **Backend & Auth:** Supabase (Auth, PostgreSQL, Row Level Security)
+- **Forms & Validation:** React Hook Form + Zod
+- **Automations & AI:** Webhooks (N8N/Make), OpenAI API
+- **State Management:** TanStack Query (React Query) / Server Actions
+
+## Project Architecture & Directory Structure
+Always organize code within `src/` following Feature-Driven Development (FDD):
+- `src/app/(auth)/`: Authentication routes (login, register, reset-password).
+- `src/app/(dashboard)/`: Admin, client portals, and dashboard views.
+- `src/app/(marketing)/`: Landing pages, public services, pricing.
+- `src/app/api/`: Webhook receivers (WhatsApp, N8N, Payment notifications).
+- `src/components/ui/`: Atomic shadcn/ui components ONLY. Do not edit directly unless extending styles.
+- `src/components/forms/`: Reusable complex forms wrapper.
+- `src/features/<feature_name>/`: Domain logic (components, hooks, actions, types for auth, whatsapp, appointments, billing, etc.).
+- `src/lib/supabase/`: Supabase client definitions (client.ts, server.ts, middleware.ts).
+- `src/types/`: Centralized TypeScript interfaces and Database types.
+
+## Code Style & Best Practices
+1. **TypeScript First:** Never use `any`. Always define explicit types or generate database types from Supabase.
+2. **Server & Client Components:**
+   - Default to Server Components (`page.tsx`, `layout.tsx`).
+   - Add `'use client'` strictly at top of files requiring hooks, state, or browser events.
+3. **Forms and Validation:**
+   - Always define validation schemas using `zod`.
+   - Infer TypeScript types directly from Zod schemas (`z.infer<typeof schema>`).
+   - Connect forms with `react-hook-form` and `@hookform/resolvers/zod`.
+4. **UI Guidelines:**
+   - Use `shadcn/ui` primitives.
+   - Support Light and Dark Mode via `next-themes`.
+   - Ensure responsive design using Tailwind mobile-first classes (`sm:`, `md:`, `lg:`).
+5. **Database & RLS:**
+   - Always assume Row Level Security (RLS) is enabled in Supabase.
+   - Use server-side Supabase client (`src/lib/supabase/server.ts`) for Server Actions and API routes.

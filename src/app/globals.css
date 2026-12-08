@@ -1,0 +1,498 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* A23 Labs marketing site. Scoped so the product dashboard keeps its theme. */
+html:has(.a23-site),
+html:has(.a23-site) body {
+  background: #151515;
+}
+
+.a23-site {
+  --a23-obsidian: #151515;
+  --a23-signal: #f26a38;
+  --a23-paper: #f3f0e8;
+  --a23-machine: #777772;
+  /* #c4c4bc on #151515 ≈ 10.4:1; kept for body, captions use brighter floor */
+  --a23-muted: #d2d2ca;
+  --a23-caption: #d2d2ca;
+  --a23-line: color-mix(in srgb, #f3f0e8 22%, transparent);
+  --a23-field-line: color-mix(in srgb, #f3f0e8 42%, transparent);
+  --a23-page-max: 1440px;
+  --a23-page-gutter: 1.25rem;
+  --a23-page-gutter-sm: 2rem;
+  --a23-page-gutter-lg: 3rem;
+  background: var(--a23-obsidian);
+  color: var(--a23-paper);
+  font-family: var(--font-body), Inter, sans-serif;
+  color-scheme: dark;
+}
+
+@media (min-width: 640px) {
+  .a23-site {
+    --a23-page-gutter: var(--a23-page-gutter-sm);
+  }
+}
+
+@media (min-width: 1024px) {
+  .a23-site {
+    --a23-page-gutter: var(--a23-page-gutter-lg);
+  }
+}
+
+.a23-display {
+  font-family: var(--font-display), "Space Grotesk", sans-serif;
+}
+
+.a23-mono {
+  font-family: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.a23-site ::selection {
+  background: var(--a23-signal);
+  color: var(--a23-obsidian);
+}
+
+.a23-skip {
+  position: absolute;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 80;
+  transform: translateY(-160%);
+  background: var(--a23-signal);
+  color: var(--a23-obsidian);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.a23-skip:focus {
+  transform: none;
+}
+
+.a23-site a:focus-visible,
+.a23-site button:focus-visible,
+.a23-site input:focus-visible,
+.a23-site select:focus-visible,
+.a23-site textarea:focus-visible,
+.a23-site summary:focus-visible {
+  outline: 2px solid var(--a23-signal);
+  outline-offset: 3px;
+  scroll-margin-top: 5.5rem;
+}
+
+.a23-caption {
+  font-family: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.75rem; /* 12px */
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--a23-caption);
+}
+
+.a23-mask {
+  display: block;
+  overflow: hidden;
+  line-height: 0.92;
+}
+
+.a23-mask > span {
+  display: block;
+  padding-bottom: 0.08em;
+}
+
+.a23-field {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--a23-field-line);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0.8rem 0;
+  font-family: var(--font-body), Inter, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-transform: none;
+  transition: border-color 0.2s ease;
+}
+
+.a23-field::placeholder {
+  color: color-mix(in srgb, var(--a23-paper) 42%, transparent);
+}
+
+@media (hover: hover) {
+  .a23-field:hover {
+    border-bottom-color: color-mix(in srgb, var(--a23-paper) 62%, transparent);
+  }
+}
+
+.a23-field:focus-visible {
+  border-bottom-color: var(--a23-signal);
+  outline-offset: 4px;
+}
+
+.a23-field[aria-invalid="true"] {
+  border-bottom-color: var(--a23-signal);
+}
+
+textarea.a23-field {
+  border: 0;
+  border-bottom: 1px solid var(--a23-field-line);
+  margin-top: 0.15rem;
+  min-height: 8.5rem;
+  padding: 0.8rem 0;
+  resize: vertical;
+}
+
+textarea.a23-field:focus-visible,
+textarea.a23-field[aria-invalid="true"] {
+  border-color: transparent;
+  border-bottom-color: var(--a23-signal);
+}
+
+.a23-select {
+  appearance: none;
+  background-image: none;
+  padding-right: 2rem;
+}
+
+.a23-select-wrap {
+  position: relative;
+}
+
+.a23-select-wrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0.15rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 1.5px solid var(--a23-paper);
+  border-bottom: 1.5px solid var(--a23-paper);
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+}
+
+.a23-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--a23-caption);
+}
+
+.a23-error {
+  margin-top: 0.45rem;
+  color: var(--a23-signal);
+  font-family: var(--font-body), Inter, sans-serif;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.system-figure {
+  --px: 0;
+  --py: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.system-core {
+  transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 7px), 0);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-diagram {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.a23-index {
+  transition: color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .a23-row:hover .a23-index {
+    color: var(--a23-signal);
+  }
+
+  .a23-row:hover .work-frame {
+    border-color: var(--a23-signal);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .a23-row:hover .work-diagram {
+    transform: translate3d(12px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.a23-site) {
+    scroll-behavior: smooth;
+  }
+
+  .a23-mask > span {
+    animation: a23-mask-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .a23-mask:nth-child(2) > span {
+    animation-delay: 70ms;
+  }
+
+  .a23-mask:nth-child(3) > span {
+    animation-delay: 140ms;
+  }
+
+  .system-figure {
+    animation: a23-fade 1s 0.12s both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .system-core,
+  .work-diagram {
+    transform: none;
+    transition: none;
+  }
+}
+
+@keyframes a23-mask-rise {
+  from {
+    transform: translateY(108%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes a23-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.a23-flow {
+  position: fixed;
+  z-index: 30;
+  top: 4.25rem;
+  right: 0.7rem;
+  width: 1px;
+  height: calc(100svh - 5rem);
+  background: color-mix(in srgb, var(--a23-paper) 28%, transparent);
+  pointer-events: none;
+}
+
+.a23-flow-fill,
+.a23-flow-pulse {
+  position: absolute;
+  top: 0;
+  left: -0.5px;
+  width: 2px;
+}
+
+.a23-flow-fill {
+  height: 100%;
+  background: #f26a38;
+  opacity: 0.45;
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+
+.a23-flow-pulse {
+  height: 5.5rem;
+  background: linear-gradient(to bottom, transparent, #f26a38 62%);
+  opacity: 0;
+}
+
+/* Content reveals via IntersectionObserver (.a23-flow-in--visible).
+   Defaults stay fully opaque so text never sticks mid-fade. */
+.a23-flow-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .a23-flow-in:not(.a23-flow-in--visible) {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+
+  .a23-flow-in {
+    transition:
+      opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a23-flow-in,
+  .a23-flow-in:not(.a23-flow-in--visible) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .a23-flow-fill {
+      animation: a23-flow-grow linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    .a23-flow-pulse {
+      opacity: 1;
+      animation: a23-flow-travel linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes a23-flow-grow {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes a23-flow-travel {
+  to {
+    transform: translateY(calc(100svh - 10.5rem));
+  }
+}

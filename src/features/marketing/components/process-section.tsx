@@ -1,0 +1,43 @@
+"use client";
+
+import { Container } from "@/features/marketing/components/container";
+import { useLocale } from "@/features/marketing/components/locale-provider";
+import { SectionHeading } from "@/features/marketing/components/section-heading";
+
+export function ProcessSection() {
+  const { copy } = useLocale();
+
+  return (
+    <section
+      id="process"
+      aria-labelledby="process-title"
+      className="scroll-mt-24 py-24 lg:py-32"
+    >
+      <Container>
+        <SectionHeading
+          index={copy.process.index}
+          title={copy.process.title}
+          id="process-title"
+        >
+          {copy.process.intro}
+        </SectionHeading>
+        <ol className="mt-16 grid gap-12 md:grid-cols-4 md:gap-6">
+          {copy.process.steps.map((step) => (
+            <li
+              key={step.index}
+              className="a23-flow-in a23-row border-t border-[var(--a23-line)] pt-6"
+            >
+              <p className="a23-index a23-caption">{step.index}</p>
+              <h3 className="a23-display mt-8 text-[clamp(2rem,3vw,2.75rem)] tracking-[-0.04em]">
+                {step.title}
+              </h3>
+              <p className="mt-4 leading-relaxed text-[var(--a23-muted)]">
+                {step.body}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </section>
+  );
+}
