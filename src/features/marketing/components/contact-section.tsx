@@ -1,27 +1,53 @@
 "use client";
 
 import Link from "next/link";
+import Script from "next/script";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 
 import { submitInquiryAction } from "@/features/marketing/actions/inquiry";
+import { track } from "@/features/marketing/analytics/track";
 import { getContactChannels } from "@/features/marketing/contact-config";
+import { homeExtras } from "@/features/marketing/content/home-extras";
 import { ctaClassName } from "@/features/marketing/components/cta";
 import { Container } from "@/features/marketing/components/container";
 import { useLocale } from "@/features/marketing/components/locale-provider";
+import { hrefFor } from "@/features/marketing/i18n/config";
 import {
   createInquirySchema,
   type InquiryFormValues,
 } from "@/features/marketing/types/schemas";
 
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        el: HTMLElement,
+        opts: {
+          sitekey: string;
+          callback: (token: string) => void;
+          "expired-callback"?: () => void;
+          theme?: "dark" | "light";
+        },
+      ) => string;
+      reset: (id?: string) => void;
+    };
+  }
+}
+
 export function ContactSection() {
   const { locale, copy } = useLocale();
+  const extras = homeExtras[locale].formExtras;
   const channels = getContactChannels();
   const [serverError, setServerError] = useState<string | null>(null);
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const trackedFocus = useRef(false);
+  const turnstileRef = useRef<HTMLDivElement>(null);
   const statusId = useId();
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
 
   const form = useForm<InquiryFormValues>({
     resolver: zodResolver(createInquirySchema(copy.form.errors)),
@@ -31,19 +57,60 @@ export function ContactSection() {
       interest: "",
       message: "",
       company_website: "",
+      budget: "",
+      timeline: "",
+      turnstileToken: "",
     },
   });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const tipo = params.get("tipo");
+    if (tipo === "diagnostico" || tipo === "diagnosis") {
+      form.setValue("interest", "diagnosis");
+    }
+  }, [form]);
+
+  useEffect(() => {
+    if (!siteKey || !turnstileRef.current || !window.turnstile) return;
+    const id = window.turnstile.render(turnstileRef.current, {
+      sitekey: siteKey,
+      theme: "dark",
+      callback: (token) => {
+        setTurnstileToken(token);
+        form.setValue("turnstileToken", token);
+      },
+      "expired-callback": () => {
+        setTurnstileToken("");
+        form.setValue("turnstileToken", "");
+      },
+    });
+    return () => {
+      try {
+        window.turnstile?.reset(id);
+      } catch {
+        /* ignore */
+      }
+    };
+  }, [siteKey, form]);
 
   function onSubmit(values: InquiryFormValues) {
     setServerError(null);
     startTransition(async () => {
-      const result = await submitInquiryAction(values, locale);
+      const result = await submitInquiryAction(
+        { ...values, turnstileToken },
+        locale,
+      );
       if (!result.ok) {
+        track("form_submit_error", { reason: "server" });
         setServerError(result.error);
         return;
       }
+      track("form_submit_success", { interest: values.interest });
       setSentEmail(values.email);
       form.reset();
+      setTurnstileToken("");
     });
   }
 
@@ -52,12 +119,24 @@ export function ContactSection() {
     void form.trigger();
   }, [form, locale]);
 
+  function onFirstFocus() {
+    if (trackedFocus.current) return;
+    trackedFocus.current = true;
+    track("form_start", { location: "contact" });
+  }
+
   return (
     <section
       id="contact"
       aria-labelledby="contact-title"
       className="a23-flow-in scroll-mt-24 border-t border-[var(--a23-line)] py-24 lg:py-32"
     >
+      {siteKey ? (
+        <Script
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+          strategy="lazyOnload"
+        />
+      ) : null}
       <Container className="grid gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <span aria-hidden="true" className="mb-6 block h-12 w-1 bg-[#F26A38]" />
@@ -83,6 +162,7 @@ export function ContactSection() {
                   <a
                     href={channels.emailHref}
                     className="inline-flex min-h-11 items-center text-[#F3F0E8] transition-colors hover:text-[#F26A38]"
+                    onClick={() => track("contact_channel_click", { channel: "email" })}
                   >
                     <span className="a23-caption mr-3 text-[var(--a23-caption)]">
                       {copy.contact.emailLabel}
@@ -98,6 +178,9 @@ export function ContactSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center text-[#F3F0E8] transition-colors hover:text-[#F26A38]"
+                    onClick={() =>
+                      track("contact_channel_click", { channel: "whatsapp" })
+                    }
                   >
                     <span className="a23-caption mr-3 text-[var(--a23-caption)]">
                       {copy.contact.whatsappLabel}
@@ -143,6 +226,7 @@ export function ContactSection() {
               onSubmit={form.handleSubmit(onSubmit)}
               noValidate
               className="grid gap-7"
+              onFocus={onFirstFocus}
             >
               <div
                 className="pointer-events-none absolute -left-[9999px] h-px w-px overflow-hidden opacity-0"
@@ -238,6 +322,41 @@ export function ContactSection() {
                 </div>
               </Field>
 
+              <div className="grid gap-7 sm:grid-cols-2">
+                <Field id="inquiry-budget" label={extras.budget}>
+                  <div className="a23-select-wrap">
+                    <select
+                      id="inquiry-budget"
+                      className="a23-field a23-select"
+                      {...form.register("budget")}
+                    >
+                      <option value="">{extras.budgetPlaceholder}</option>
+                      {extras.budgetOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </Field>
+                <Field id="inquiry-timeline" label={extras.timeline}>
+                  <div className="a23-select-wrap">
+                    <select
+                      id="inquiry-timeline"
+                      className="a23-field a23-select"
+                      {...form.register("timeline")}
+                    >
+                      <option value="">{extras.timelinePlaceholder}</option>
+                      {extras.timelineOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </Field>
+              </div>
+
               <Field
                 id="inquiry-message"
                 label={copy.form.message}
@@ -261,6 +380,8 @@ export function ContactSection() {
                   {...form.register("message")}
                 />
               </Field>
+
+              {siteKey ? <div ref={turnstileRef} className="min-h-16" /> : null}
 
               <div
                 id={statusId}
@@ -286,7 +407,7 @@ export function ContactSection() {
                 <p className="max-w-xs text-sm leading-relaxed text-[var(--a23-muted)]">
                   {copy.form.privacyBefore}
                   <Link
-                    href="/privacidad"
+                    href={hrefFor(locale, "privacy")}
                     className="text-[#F3F0E8] underline decoration-[#F3F0E8]/35 underline-offset-4 transition-colors hover:text-[#F26A38]"
                   >
                     {copy.form.privacyLink}

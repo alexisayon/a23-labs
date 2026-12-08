@@ -1,13 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { track } from "@/features/marketing/analytics/track";
 import { CtaLink } from "@/features/marketing/components/cta";
 import {
   LanguageSwitch,
   useLocale,
 } from "@/features/marketing/components/locale-provider";
 import { Monogram } from "@/features/marketing/components/monogram";
+import { hrefFor } from "@/features/marketing/i18n/config";
 import { cn } from "@/lib/utils";
 
 const SECTION_IDS = [
@@ -15,12 +18,13 @@ const SECTION_IDS = [
   "services",
   "approach",
   "process",
+  "diagnosis",
   "faq",
   "contact",
 ] as const;
 
 export function SiteHeader() {
-  const { copy } = useLocale();
+  const { locale, copy } = useLocale();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -29,6 +33,7 @@ export function SiteHeader() {
   const wasOpen = useRef(false);
   const restoreFocus = useRef(false);
   const panelId = useId();
+  const home = hrefFor(locale, "home");
 
   function releasePage() {
     document.getElementById("site-content")?.removeAttribute("inert");
@@ -65,26 +70,17 @@ export function SiteHeader() {
     const elements = SECTION_IDS.map((id) =>
       document.getElementById(id),
     ).filter((node): node is HTMLElement => Boolean(node));
-
     if (elements.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) => b.intersectionRatio - a.intersectionRatio,
-          );
-        if (visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id);
-        }
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) setActiveSection(visible[0].target.id);
       },
-      {
-        rootMargin: "-30% 0px -55% 0px",
-        threshold: [0.1, 0.25, 0.5],
-      },
+      { rootMargin: "-30% 0px -55% 0px", threshold: [0.1, 0.25, 0.5] },
     );
-
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
@@ -100,7 +96,6 @@ export function SiteHeader() {
     }
     wasOpen.current = open;
     restoreFocus.current = false;
-
     return () => {
       content?.removeAttribute("inert");
       document.body.style.overflow = "";
@@ -112,8 +107,7 @@ export function SiteHeader() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       restoreFocus.current = true;
-      document.getElementById("site-content")?.removeAttribute("inert");
-      document.body.style.overflow = "";
+      releasePage();
       setOpen(false);
     };
     window.addEventListener("keydown", onKey);
@@ -128,15 +122,15 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-[var(--a23-page-max)] items-center justify-between gap-4 px-[var(--a23-page-gutter)]">
-        <a
-          href="#top"
+        <Link
+          href={home}
           className="inline-flex min-h-11 items-center gap-2.5 text-[#F3F0E8] transition-colors hover:text-[#F26A38]"
         >
           <Monogram className="size-7" />
           <span className="a23-display text-lg lowercase tracking-[-0.05em]">
             a23 labs
           </span>
-        </a>
+        </Link>
 
         <nav
           className="hidden items-center gap-5 xl:gap-7 lg:flex"
@@ -148,7 +142,7 @@ export function SiteHeader() {
             return (
               <a
                 key={item.href}
-                href={item.href}
+                href={`${home}${item.href}`}
                 aria-current={current ? "true" : undefined}
                 className={cn(
                   "a23-caption inline-flex min-h-11 items-center transition-colors",
@@ -166,9 +160,10 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <LanguageSwitch className="flex" />
           <CtaLink
-            href="#contact"
+            href={`${home}#contact`}
             variant="outline"
             className="hidden sm:inline-flex"
+            onClick={() => track("cta_click", { location: "header" })}
           >
             {copy.hero.primary}
           </CtaLink>
@@ -203,7 +198,7 @@ export function SiteHeader() {
               <li key={item.href} className="border-b border-[var(--a23-line)]">
                 <a
                   ref={index === 0 ? firstLinkRef : undefined}
-                  href={item.href}
+                  href={`${home}${item.href}`}
                   aria-current={current ? "true" : undefined}
                   className={cn(
                     "a23-display flex min-h-16 items-center text-4xl tracking-[-0.04em]",
@@ -218,9 +213,12 @@ export function SiteHeader() {
           })}
         </ul>
         <CtaLink
-          href="#contact"
+          href={`${home}#contact`}
           className="mt-8 sm:hidden"
-          onClick={() => closeMenu()}
+          onClick={() => {
+            track("cta_click", { location: "header_mobile" });
+            closeMenu();
+          }}
         >
           {copy.hero.primary}
         </CtaLink>

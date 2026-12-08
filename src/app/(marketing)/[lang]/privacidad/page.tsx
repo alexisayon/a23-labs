@@ -1,12 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { use } from "react";
 
 import { Container } from "@/features/marketing/components/container";
 import { useLocale } from "@/features/marketing/components/locale-provider";
+import { hrefFor } from "@/features/marketing/i18n/config";
 
-export default function PrivacyPage() {
-  const { copy } = useLocale();
+export default function PrivacyPageEs({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = use(params);
+  const { locale, copy } = useLocale();
+  if (lang !== "es") notFound();
 
   return (
     <main id="main" className="flex-1 border-t border-[var(--a23-line)]">
@@ -22,7 +31,7 @@ export default function PrivacyPage() {
           ))}
         </div>
         <Link
-          href="/#contact"
+          href={hrefFor(locale, "home", { hash: "contact" })}
           className="mt-12 inline-flex min-h-11 items-center text-[#F26A38] underline decoration-[#F26A38]/40 underline-offset-4"
         >
           {copy.footer.start}

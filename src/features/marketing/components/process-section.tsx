@@ -34,6 +34,22 @@ export function ProcessSection() {
               <p className="mt-4 leading-relaxed text-[var(--a23-muted)]">
                 {step.body}
               </p>
+              {step.deliverable ? (
+                <p className="mt-4 text-sm text-[#F3F0E8]">
+                  <span className="a23-caption mb-1 block">
+                    {copy.process.deliverableLabel}
+                  </span>
+                  {step.deliverable}
+                </p>
+              ) : null}
+              {step.typicalDuration ? (
+                <p className="mt-3 text-sm text-[var(--a23-muted)]">
+                  <span className="a23-caption mb-1 block">
+                    {copy.process.typicalDurationLabel}
+                  </span>
+                  {step.typicalDuration}
+                </p>
+              ) : null}
             </li>
           ))}
         </ol>

@@ -6,6 +6,9 @@ import { SectionHeading } from "@/features/marketing/components/section-heading"
 
 export function FaqSection() {
   const { copy } = useLocale();
+  // Draft FAQ rows stay in content for review but do not render until approved.
+  const items = copy.faq.items.filter((item) => !item.todo);
+  if (items.length === 0) return null;
 
   return (
     <section
@@ -20,7 +23,7 @@ export function FaqSection() {
           id="faq-title"
         />
         <div className="mt-16 border-t border-[var(--a23-line)]">
-          {copy.faq.items.map((item) => (
+          {items.map((item) => (
             <details
               key={item.question}
               className="group border-b border-[var(--a23-line)]"

@@ -1,34 +1,20 @@
 "use client";
 
-import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+} from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 import {
-  isLocale,
-  localizations,
-  type Dictionary,
-  type Locale,
-} from "@/features/marketing/localizations";
-
-const STORAGE_KEY = "a23-locale";
-const LOCALE_EVENT = "a23-locale-change";
-
-function subscribeLocale(onStoreChange: () => void) {
-  window.addEventListener(LOCALE_EVENT, onStoreChange);
-  window.addEventListener("storage", onStoreChange);
-  return () => {
-    window.removeEventListener(LOCALE_EVENT, onStoreChange);
-    window.removeEventListener("storage", onStoreChange);
-  };
-}
-
-function readLocale(): Locale {
-  const saved = window.localStorage.getItem(STORAGE_KEY);
-  return isLocale(saved) ? saved : "es";
-}
-
-function readServerLocale(): Locale {
-  return "es";
-}
+  localeCookieName,
+  swapLocalePath,
+} from "@/features/marketing/i18n/config";
+import type { Dictionary, Locale } from "@/features/marketing/localizations";
+import { track } from "@/features/marketing/analytics/track";
 
 type LocaleContextValue = {
   locale: Locale;
@@ -39,60 +25,40 @@ type LocaleContextValue = {
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({
+  locale,
+  copy,
   children,
 }: {
+  locale: Locale;
+  copy: Dictionary;
   children: React.ReactNode;
 }) {
-  const locale = useSyncExternalStore(
-    subscribeLocale,
-    readLocale,
-    readServerLocale,
-  );
-
-  function setLocale(next: Locale) {
-    window.localStorage.setItem(STORAGE_KEY, next);
-    window.dispatchEvent(new Event(LOCALE_EVENT));
-  }
+  const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     document.documentElement.lang = locale === "es" ? "es" : "en";
-    document.title = localizations[locale].brand.documentTitle;
-
-    const description = document.querySelector('meta[name="description"]');
-    if (description) {
-      description.setAttribute(
-        "content",
-        locale === "es"
-          ? "Estudio independiente en México: productos digitales, apps web, automatización, rescate de sistemas sin soporte y rediseño."
-          : "Independent studio in Mexico: digital products, web apps, automation, unsupported-system rescue, and redesign.",
-      );
-    }
-
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) {
-      ogTitle.setAttribute("content", localizations[locale].brand.documentTitle);
-    }
-
-    const ogLocale = document.querySelector('meta[property="og:locale"]');
-    if (ogLocale) {
-      ogLocale.setAttribute("content", locale === "es" ? "es_MX" : "en_US");
-    }
-
-    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
-    if (twitterTitle) {
-      twitterTitle.setAttribute(
-        "content",
-        localizations[locale].brand.documentTitle,
-      );
-    }
+    document.cookie = `${localeCookieName}=${locale};path=/;max-age=${60 * 60 * 24 * 365};samesite=lax`;
   }, [locale]);
 
+  const setLocale = useCallback(
+    (next: Locale) => {
+      if (next === locale) return;
+      track("language_change", { from: locale, to: next });
+      document.cookie = `${localeCookieName}=${next};path=/;max-age=${60 * 60 * 24 * 365};samesite=lax`;
+      const target = swapLocalePath(pathname || `/${locale}`, next);
+      router.push(target);
+    },
+    [locale, pathname, router],
+  );
+
+  const value = useMemo(
+    () => ({ locale, setLocale, copy }),
+    [locale, setLocale, copy],
+  );
+
   return (
-    <LocaleContext.Provider
-      value={{ locale, setLocale, copy: localizations[locale] }}
-    >
-      {children}
-    </LocaleContext.Provider>
+    <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
   );
 }
 

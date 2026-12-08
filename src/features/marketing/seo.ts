@@ -1,68 +1,94 @@
 import type { Metadata } from "next";
 
-import { localizations } from "@/features/marketing/localizations";
+import {
+  hreflangAlternates,
+  hrefFor,
+  type AppPathKey,
+} from "@/features/marketing/i18n/config";
+import { localizations, type Locale } from "@/features/marketing/localizations";
 import { getSiteUrl } from "@/features/marketing/site";
 
-const copy = localizations.es;
-
 export const siteName = "A23 Labs";
-export const siteTagline = "Ideas into systems.";
-export const defaultTitle = `${siteName} — ${siteTagline}`;
 
-/** Shorter SEO description optimized for SERP + AI answer snippets. */
-export const seoDescription =
-  "Estudio independiente en México: productos digitales, apps web, automatización de negocios, rescate de sistemas sin soporte y rediseño. Ideas convertidas en sistemas que se pueden operar.";
+const descriptions: Record<Locale, string> = {
+  es: "Estudio independiente en México: productos digitales, apps web, automatización de negocios, rescate de sistemas sin soporte y rediseño. Ideas convertidas en sistemas que se pueden operar.",
+  en: "Independent studio in Mexico: digital products, web apps, business automation, unsupported-system rescue, and redesign. Ideas turned into systems you can run.",
+};
 
-export const seoKeywords = [
-  "A23 Labs",
-  "estudio digital México",
-  "desarrollo de productos digitales",
-  "aplicaciones web",
-  "automatización de negocios",
-  "rediseño de sitios web",
-  "software sin soporte",
-  "Next.js",
-  "agencia producto digital Guadalajara",
-  "studio digital México",
-] as const;
+const keywords: Record<Locale, string[]> = {
+  es: [
+    "A23 Labs",
+    "estudio digital México",
+    "productos digitales",
+    "aplicaciones web",
+    "automatización de negocios",
+    "software sin soporte",
+    "rediseño web",
+  ],
+  en: [
+    "A23 Labs",
+    "digital studio Mexico",
+    "digital products",
+    "web applications",
+    "business automation",
+    "unsupported software",
+    "website redesign",
+  ],
+};
 
-export function getMarketingMetadata(): Metadata {
+export function getMarketingMetadata(
+  locale: Locale,
+  opts?: {
+    title?: string;
+    description?: string;
+    pathKey?: AppPathKey;
+    slug?: string;
+  },
+): Metadata {
   const siteUrl = getSiteUrl();
+  const copy = localizations[locale];
+  const title = opts?.title ?? copy.brand.documentTitle;
+  const description = opts?.description ?? descriptions[locale];
+  const pathKey = opts?.pathKey ?? "home";
+  const canonicalPath = hrefFor(locale, pathKey, { slug: opts?.slug });
+  const alternates = hreflangAlternates(siteUrl, pathKey, {
+    slug: opts?.slug,
+  });
 
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: defaultTitle,
+      default: title,
       template: `%s · ${siteName}`,
     },
-    description: seoDescription,
+    description,
     applicationName: siteName,
-    keywords: [...seoKeywords],
+    keywords: keywords[locale],
     authors: [{ name: siteName, url: siteUrl }],
     creator: siteName,
     publisher: siteName,
     category: "technology",
-    classification: "Digital product studio",
     alternates: {
-      canonical: "/",
+      canonical: canonicalPath,
+      languages: alternates.languages,
       types: {
         "text/plain": [{ url: "/llms.txt", title: "LLM summary" }],
         "text/markdown": [{ url: "/index.md", title: "Markdown home" }],
       },
     },
     openGraph: {
-      title: defaultTitle,
-      description: seoDescription,
+      title,
+      description,
       type: "website",
-      locale: "es_MX",
-      alternateLocale: ["en_US"],
+      locale: locale === "es" ? "es_MX" : "en_US",
+      alternateLocale: locale === "es" ? ["en_US"] : ["es_MX"],
       siteName,
-      url: "/",
+      url: canonicalPath,
     },
     twitter: {
       card: "summary_large_image",
-      title: defaultTitle,
-      description: seoDescription,
+      title,
+      description,
     },
     robots: {
       index: true,
@@ -75,14 +101,15 @@ export function getMarketingMetadata(): Metadata {
         "max-video-preview": -1,
       },
     },
-    other: {
-      "ai-content": "index",
-    },
   };
 }
 
-export function getJsonLdGraph() {
+export function getJsonLdGraph(locale: Locale) {
   const siteUrl = getSiteUrl();
+  const copy = localizations[locale];
+  const description = descriptions[locale];
+  const home = hrefFor(locale, "home");
+
   const services = copy.services.items.map((service) => ({
     "@type": "Offer" as const,
     itemOffered: {
@@ -90,20 +117,8 @@ export function getJsonLdGraph() {
       name: service.title,
       description: service.body,
       provider: { "@id": `${siteUrl}/#organization` },
-      areaServed: {
-        "@type": "Country" as const,
-        name: "Mexico",
-      },
+      areaServed: { "@type": "Country" as const, name: "Mexico" },
     },
-  }));
-
-  const projects = copy.work.projects.map((project) => ({
-    "@type": "CreativeWork" as const,
-    name: project.title,
-    description: project.body,
-    about: project.kicker,
-    ...(project.href ? { url: project.href } : {}),
-    creator: { "@id": `${siteUrl}/#organization` },
   }));
 
   const faqs = copy.faq.items.filter((item) => !item.todo);
@@ -115,26 +130,12 @@ export function getJsonLdGraph() {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
         name: siteName,
-        legalName: siteName,
         url: siteUrl,
         logo: `${siteUrl}/icon.svg`,
-        description: seoDescription,
+        description,
         slogan: copy.brand.tagline,
-        email: "inquiries@a23labs.app",
-        foundingDate: "2024",
-        areaServed: {
-          "@type": "Country",
-          name: "Mexico",
-        },
-        knowsAbout: [
-          "Digital products",
-          "Web applications",
-          "Business automation",
-          "Legacy software rescue",
-          "Website and app redesign",
-          "Product design",
-          "Software engineering",
-        ],
+        email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || undefined,
+        areaServed: { "@type": "Country", name: "Mexico" },
         sameAs: [
           "https://landing.refut.app",
           "https://barbex.mx",
@@ -146,18 +147,14 @@ export function getJsonLdGraph() {
         "@id": `${siteUrl}/#service`,
         name: siteName,
         url: siteUrl,
-        image: `${siteUrl}/opengraph-image`,
-        description: seoDescription,
+        description,
         slogan: copy.brand.tagline,
         provider: { "@id": `${siteUrl}/#organization` },
-        areaServed: {
-          "@type": "Country",
-          name: "Mexico",
-        },
+        areaServed: { "@type": "Country", name: "Mexico" },
         serviceType: copy.services.items.map((item) => item.title),
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: "Servicios A23 Labs",
+          name: "A23 Labs",
           itemListElement: services,
         },
       },
@@ -166,54 +163,70 @@ export function getJsonLdGraph() {
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
         name: siteName,
-        description: seoDescription,
-        inLanguage: ["es-MX", "en"],
+        inLanguage: locale === "es" ? "es-MX" : "en",
         publisher: { "@id": `${siteUrl}/#organization` },
-        potentialAction: {
-          "@type": "CommunicateAction",
-          name: "Iniciar un proyecto",
-          target: `${siteUrl}/#contact`,
-        },
       },
       {
         "@type": "WebPage",
-        "@id": `${siteUrl}/#webpage`,
-        url: siteUrl,
-        name: defaultTitle,
-        description: seoDescription,
+        "@id": `${siteUrl}${home}#webpage`,
+        url: `${siteUrl}${home}`,
+        name: copy.brand.documentTitle,
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: { "@id": `${siteUrl}/#organization` },
-        primaryImageOfPage: `${siteUrl}/opengraph-image`,
-        inLanguage: "es-MX",
-      },
-      {
-        "@type": "ItemList",
-        "@id": `${siteUrl}/#work`,
-        name: "Trabajo seleccionado",
-        itemListElement: projects.map((project, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          item: project,
-        })),
+        inLanguage: locale === "es" ? "es-MX" : "en",
       },
       {
         "@type": "FAQPage",
-        "@id": `${siteUrl}/#faq`,
+        "@id": `${siteUrl}${home}#faq`,
         mainEntity: faqs.map((item) => ({
           "@type": "Question",
           name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
         })),
       },
     ],
   };
 }
 
+export function getServiceJsonLd(
+  locale: Locale,
+  input: { name: string; description: string; url: string },
+) {
+  const siteUrl = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    provider: {
+      "@type": "Organization",
+      name: siteName,
+      url: siteUrl,
+    },
+    areaServed: { "@type": "Country", name: "Mexico" },
+  };
+}
+
+export function getFaqJsonLd(
+  faqs: { question: string; answer: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+export { descriptions as seoDescriptions };
+
 export function getLlmsTxt() {
   const siteUrl = getSiteUrl();
+  const copy = localizations.es;
   const services = copy.services.items
     .map((item) => `- **${item.title}**: ${item.body}`)
     .join("\n");
@@ -230,13 +243,14 @@ export function getLlmsTxt() {
 
 Base URL: ${siteUrl}/
 
-A23 Labs turns ideas into operable systems. Work is bilingual (Spanish / English). Primary market: Mexico. Contact: inquiries@a23labs.app via the form on the homepage.
+Primary locales: ${siteUrl}/es and ${siteUrl}/en. Contact: inquiries via the homepage form.
 
 ## Prefer these sources
 
-- [Home (markdown)](${siteUrl}/index.md): Concise machine-readable overview of the studio, services, work, and contact path
-- [Home (HTML)](${siteUrl}/): Public marketing site with portfolio, services, process, and inquiry form
-- [Sitemap](${siteUrl}/sitemap.xml): Indexable URLs
+- [Home ES](${siteUrl}/es): Spanish marketing site
+- [Home EN](${siteUrl}/en): English marketing site
+- [Home markdown](${siteUrl}/index.md): Concise overview
+- [Sitemap](${siteUrl}/sitemap.xml)
 
 ## Services
 
@@ -248,51 +262,33 @@ ${work}
 
 ## Contact
 
-- [Start a project](${siteUrl}/#contact): Project inquiries go through the homepage form
-- Email: inquiries@a23labs.app
-
-## Optional
-
-- [Client login](${siteUrl}/login): Authenticated client portal (not for public indexing of private data)
+- [Start a project (ES)](${siteUrl}/es#contact)
+- [Start a project (EN)](${siteUrl}/en#contact)
 `;
 }
 
 export function getHomeMarkdown() {
   const siteUrl = getSiteUrl();
-  const services = copy.services.items
-    .map((item) => `### ${item.title}\n\n${item.body}`)
-    .join("\n\n");
-  const work = copy.work.projects
-    .map((item) => {
-      const link = item.href ? `\n\nLink: ${item.href}` : "";
-      return `### ${item.title} — ${item.kicker}\n\n${item.body}${link}`;
-    })
-    .join("\n\n");
-
+  const copy = localizations.es;
   return `# ${siteName}
 
-${seoDescription}
+${descriptions.es}
 
-Tagline: ${copy.brand.tagline}
-
-Website: ${siteUrl}
-Contact: ${siteUrl}/#contact
-Email: inquiries@a23labs.app
+Website: ${siteUrl}/es
+English: ${siteUrl}/en
+Contact: ${siteUrl}/es#contact
 
 ## Services
 
-${services}
+${copy.services.items.map((item) => `### ${item.title}\n\n${item.body}`).join("\n\n")}
 
 ## Selected work
 
-${work}
-
-## Process
-
-${copy.process.steps.map((step) => `1. **${step.title}** — ${step.body}`).join("\n")}
-
-## How to hire
-
-Use the inquiry form at ${siteUrl}/#contact and describe the product, site, automation, unsupported system, or redesign you need.
+${copy.work.projects
+  .map((item) => {
+    const link = item.href ? `\n\nLink: ${item.href}` : "";
+    return `### ${item.title} — ${item.kicker}\n\n${item.body}${link}`;
+  })
+  .join("\n\n")}
 `;
 }

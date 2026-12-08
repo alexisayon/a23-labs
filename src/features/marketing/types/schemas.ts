@@ -6,7 +6,17 @@ export const inquiryInterestValues = [
   "automation",
   "existing",
   "redesign",
+  "diagnosis",
   "unsure",
+] as const;
+
+export const inquiryBudgetValues = ["", "na", "xs", "sm", "md", "lg"] as const;
+export const inquiryTimelineValues = [
+  "",
+  "na",
+  "soon",
+  "quarter",
+  "later",
 ] as const;
 
 export type InquiryErrorMessages = {
@@ -31,6 +41,9 @@ export function createInquirySchema(messages: InquiryErrorMessages) {
       ),
     message: z.string().trim().min(12, messages.message).max(2000),
     company_website: z.string().max(200),
+    budget: z.string().max(40).optional().default(""),
+    timeline: z.string().max(40).optional().default(""),
+    turnstileToken: z.string().max(2048).optional().default(""),
   });
 }
 

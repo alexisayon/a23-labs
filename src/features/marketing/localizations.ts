@@ -95,7 +95,17 @@ export type Dictionary = {
     index: string;
     title: string;
     intro: string;
-    steps: { index: string; title: string; body: string }[];
+    deliverableLabel: string;
+    typicalDurationLabel: string;
+    steps: {
+      index: string;
+      title: string;
+      body: string;
+      /** Optional — shown only when set. TODO: approve real deliverables. */
+      deliverable?: string;
+      /** Optional — shown only when set. TODO: approve real durations. */
+      typicalDuration?: string;
+    }[];
   };
   faq: {
     index: string;
@@ -127,7 +137,14 @@ export type Dictionary = {
     privacyLink: string;
     privacyAfter: string;
     interests: {
-      value: "product" | "web" | "automation" | "existing" | "redesign" | "unsure";
+      value:
+        | "product"
+        | "web"
+        | "automation"
+        | "existing"
+        | "redesign"
+        | "diagnosis"
+        | "unsure";
       label: string;
     }[];
     submit: string;
@@ -366,6 +383,8 @@ const en = {
     title: "Discover, design, build, evolve.",
     intro:
       "A straight path from the first conversation to a system that keeps working.",
+    deliverableLabel: "Deliverable",
+    typicalDurationLabel: "Typical duration",
     steps: [
       {
         index: "01",
@@ -474,6 +493,7 @@ const en = {
       { value: "automation", label: "Business automation" },
       { value: "existing", label: "Update something that lost its support" },
       { value: "redesign", label: "Redesign a page or an app" },
+      { value: "diagnosis", label: "Diagnosis / I want a review" },
       { value: "unsure", label: "Not sure yet" },
     ],
     submit: "Send inquiry",
@@ -665,6 +685,8 @@ const es = {
     title: "Descubrir, diseñar, construir, evolucionar.",
     intro:
       "Un camino directo de la primera conversación a un sistema que sigue funcionando.",
+    deliverableLabel: "Entregable",
+    typicalDurationLabel: "Duración típica",
     steps: [
       {
         index: "01",
@@ -773,6 +795,7 @@ const es = {
       { value: "automation", label: "Automatización de negocio" },
       { value: "existing", label: "Actualizar algo que se quedó sin soporte" },
       { value: "redesign", label: "Rediseñar una página o una app" },
+      { value: "diagnosis", label: "Diagnóstico / Quiero una revisión" },
       { value: "unsure", label: "Aún no estoy seguro" },
     ],
     submit: "Enviar consulta",

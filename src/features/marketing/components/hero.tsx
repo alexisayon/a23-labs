@@ -1,13 +1,16 @@
 "use client";
 
+import { track } from "@/features/marketing/analytics/track";
 import { Container } from "@/features/marketing/components/container";
 import { CtaLink } from "@/features/marketing/components/cta";
 import { useLocale } from "@/features/marketing/components/locale-provider";
 import { SystemFigure } from "@/features/marketing/components/system-figure";
+import { hrefFor } from "@/features/marketing/i18n/config";
 
 export function Hero() {
-  const { copy } = useLocale();
+  const { locale, copy } = useLocale();
   const headlineText = copy.hero.headline.join(" ");
+  const home = hrefFor(locale, "home");
 
   return (
     <section id="top" className="flex min-h-[calc(100svh-4rem)] flex-col">
@@ -37,8 +40,17 @@ export function Hero() {
             {copy.hero.highlight}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <CtaLink href="#contact">{copy.hero.primary}</CtaLink>
-            <CtaLink href="#work" variant="secondary">
+            <CtaLink
+              href={`${home}#contact`}
+              onClick={() => track("cta_click", { location: "hero_primary" })}
+            >
+              {copy.hero.primary}
+            </CtaLink>
+            <CtaLink
+              href={`${home}#work`}
+              variant="secondary"
+              onClick={() => track("cta_click", { location: "hero_secondary" })}
+            >
               {copy.hero.secondary}
             </CtaLink>
           </div>
